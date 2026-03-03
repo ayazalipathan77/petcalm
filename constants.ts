@@ -50,10 +50,10 @@ export const MOCK_SOUNDS: Sound[] = [
     id: '4',
     title: 'Forest Birds',
     category: 'Nature',
-    duration: 2400,
+    duration: 9999,
     isPremium: false,
     color: 'bg-emerald-100',
-    url: '/sounds/forest-birds.mp3'
+    url: 'generate:birds'
   },
   {
     id: '7',

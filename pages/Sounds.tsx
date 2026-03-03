@@ -1,10 +1,117 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { MOCK_SOUNDS, TRIGGER_SOUND_MAP } from '../constants';
 import { Pet } from '../types';
-import { Play, Pause, Heart, Lock, Volume1, Sliders, X, Gauge, Timer, Zap, AlertCircle, Loader2, Plus, Crown } from 'lucide-react';
+import { Play, Pause, Heart, Lock, Volume1, Sliders, X, Gauge, Timer, AlertCircle, Loader2, Plus, Crown } from 'lucide-react';
 import { NoiseGenerator, isGeneratedNoise, getNoiseType } from '../services/audioEngine';
 import { useSetting } from '../services/db';
 import { usePro } from '../context/ProContext';
+
+// Stylish SVG icons representing each sound's character
+const SOUND_ICONS: Record<string, React.ReactNode> = {
+  // Gentle Rain — cloud with diagonal raindrops
+  '1': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M13 27c-4 0-6-3.5-3.5-6.5 1.5-2 4-2.5 6-1C16 15 21 12 26 14s6.5 6 4.5 9.5L14 27" />
+      <line x1="15" y1="32" x2="13" y2="39" />
+      <line x1="23" y1="32" x2="21" y2="39" />
+      <line x1="31" y1="32" x2="29" y2="39" />
+    </svg>
+  ),
+  // Forest Birds — three V-shaped birds in flight at different heights
+  '4': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M6 22 Q10 15 14 22" />
+      <path d="M19 14 Q24 7 29 14" />
+      <path d="M32 24 Q36 17 40 24" />
+      <path d="M13 34 Q16 31 19 34" />
+    </svg>
+  ),
+  // Ocean Waves — three layered sinusoidal curves
+  '7': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M2 18 Q8 11 14 18 Q20 25 26 18 Q32 11 38 18 Q42 22 46 18" />
+      <path d="M2 27 Q8 20 14 27 Q20 34 26 27 Q32 20 38 27 Q42 31 46 27" strokeWidth="1.4" opacity="0.6" />
+      <path d="M2 36 Q10 30 16 36 Q22 42 28 36 Q34 30 42 36" strokeWidth="1" opacity="0.35" />
+    </svg>
+  ),
+  // Creek Water — flowing stream curves
+  '8': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M4 16 C10 12 16 20 22 16 C28 12 34 20 44 16" />
+      <path d="M4 25 C10 21 18 31 24 25 C30 19 38 29 44 25" strokeWidth="1.6" opacity="0.7" />
+      <path d="M4 34 C12 30 18 38 24 34 C30 30 38 38 44 34" strokeWidth="1.2" opacity="0.4" />
+    </svg>
+  ),
+  // White Noise — equalizer bars of random heights
+  '9': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <line x1="7"  y1="38" x2="7"  y2="20" />
+      <line x1="13" y1="38" x2="13" y2="10" />
+      <line x1="19" y1="38" x2="19" y2="24" />
+      <line x1="25" y1="38" x2="25" y2="14" />
+      <line x1="31" y1="38" x2="31" y2="28" />
+      <line x1="37" y1="38" x2="37" y2="16" />
+      <line x1="43" y1="38" x2="43" y2="22" />
+    </svg>
+  ),
+  // Brown Noise — single wide low-frequency wave
+  '3': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+      <path d="M2 24 C8 36 16 12 24 24 C32 36 40 12 46 24" />
+    </svg>
+  ),
+  // Pink Noise — two overlapping waves at different scales
+  '10': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <path d="M2 24 C7 17 12 31 17 24 C22 17 27 31 32 24 C37 17 42 31 46 24" />
+      <path d="M2 24 C10 10 18 38 24 24 C30 10 38 38 46 24" strokeWidth="1.2" opacity="0.4" />
+    </svg>
+  ),
+  // Heartbeat — heart shape with ECG pulse line
+  '11': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M24 38 L7 22 C4 17 7 10 13 10 C17 10 21 13 23 17 L24 19 L25 17 C27 13 31 10 35 10 C41 10 44 17 41 22 Z" />
+      <polyline points="2,26 10,26 14,18 19,35 24,22 29,26 46,26" strokeWidth="1.5" />
+    </svg>
+  ),
+  // Slow Piano — two eighth notes with beam
+  '12': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <ellipse cx="14" cy="36" rx="5" ry="3.5" transform="rotate(-12 14 36)" />
+      <line x1="19" y1="35" x2="19" y2="12" />
+      <ellipse cx="32" cy="32" rx="5" ry="3.5" transform="rotate(-12 32 32)" />
+      <line x1="37" y1="31" x2="37" y2="12" />
+      <line x1="19" y1="12" x2="37" y2="12" />
+    </svg>
+  ),
+  // Deep Sleep — crescent moon and stars
+  '5': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+      <path d="M30 10 A14 14 0 1 1 14 32 A10 10 0 0 0 30 10 Z" />
+      <circle cx="40" cy="14" r="1.5" fill="currentColor" stroke="none" />
+      <circle cx="44" cy="22" r="1" fill="currentColor" stroke="none" />
+      <circle cx="37" cy="8"  r="1" fill="currentColor" stroke="none" />
+    </svg>
+  ),
+  // Purring — concentric ripple circles (vibration frequency)
+  '13': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+      <circle cx="24" cy="24" r="5" />
+      <circle cx="24" cy="24" r="11" opacity="0.5" />
+      <circle cx="24" cy="24" r="18" opacity="0.25" />
+      <line x1="17" y1="10" x2="14" y2="6" strokeWidth="1.8" />
+      <line x1="31" y1="10" x2="34" y2="6" strokeWidth="1.8" />
+    </svg>
+  ),
+  // Binaural Theta — headphones
+  '14': (
+    <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M10 26 C10 14 16 8 24 8 C32 8 38 14 38 26" />
+      <rect x="6"  y="26" width="8" height="12" rx="4" />
+      <rect x="34" y="26" width="8" height="12" rx="4" />
+    </svg>
+  ),
+};
 
 interface SoundsProps {
   pet?: Pet;
@@ -336,15 +443,15 @@ export const Sounds: React.FC<SoundsProps> = ({ pet }) => {
       {/* Grid */}
       <div className="grid grid-cols-2 gap-4 pb-20">
         {filteredSounds.map(sound => {
-          const isGenerated = isGeneratedNoise(sound.url);
           const isMixed = mixSoundId === sound.id;
           const isPrimary = activeSoundId === sound.id;
           const isLocked = sound.isPremium && !isPro;
           return (
             <div key={sound.id} className={`group relative aspect-square rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-md transition-all ${isLocked ? 'opacity-80' : ''}`} onClick={() => handlePlay(sound.id)}>
               <div className={`absolute inset-0 ${sound.color} opacity-50 group-hover:opacity-60 transition-opacity`}></div>
-              <div className="absolute inset-0 flex items-center justify-center">
-                  <div className="w-20 h-20 bg-white/30 rounded-full blur-xl"></div>
+              {/* Sound identity icon */}
+              <div className="absolute inset-0 flex items-center justify-center opacity-[0.18] text-neutral-700">
+                <div className="w-16 h-16">{SOUND_ICONS[sound.id]}</div>
               </div>
 
               {/* Pro lock overlay */}
@@ -384,16 +491,7 @@ export const Sounds: React.FC<SoundsProps> = ({ pet }) => {
 
                 <div>
                   <h3 className="text-sm font-bold text-neutral-text leading-tight mb-0.5">{sound.title}</h3>
-                  <div className="flex justify-between items-center">
-                      {isGenerated ? (
-                        <div className="flex gap-1 text-[10px] text-secondary bg-white/50 px-1.5 py-0.5 rounded-full font-medium">
-                          <Zap size={10} className="mt-0.5" /> Generated
-                        </div>
-                      ) : (
-                        <p className="text-[10px] text-neutral-subtext font-medium uppercase tracking-wide">
-                          {sound.duration >= 9999 ? '∞' : `${Math.floor(sound.duration / 60)} mins`}
-                        </p>
-                      )}
+                  <div className="flex justify-end items-center">
                       {/* Mix button — only visible when a primary sound is active and this isn't it */}
                       {!isLocked && activeSoundId && !isPrimary && (
                         <button

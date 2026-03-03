@@ -3,7 +3,7 @@
  * Generates noise, tones, and binaural beats procedurally - zero file downloads needed.
  */
 
-export type GeneratorType = 'white' | 'brown' | 'pink' | 'purr' | 'binaural';
+export type GeneratorType = 'white' | 'brown' | 'pink' | 'purr' | 'binaural' | 'birds';
 
 export class NoiseGenerator {
   private ctx: AudioContext | null = null;
@@ -11,6 +11,8 @@ export class NoiseGenerator {
   private oscillators: OscillatorNode[] = [];
   private gainNode: GainNode | null = null;
   private _isPlaying = false;
+  private _generatorType: GeneratorType | null = null;
+  private chirpTimerId: ReturnType<typeof setTimeout> | null = null;
 
   get isPlaying(): boolean {
     return this._isPlaying;
@@ -108,9 +110,95 @@ export class NoiseGenerator {
     this.oscillators.push(oscR);
   }
 
+  private playBirds(): void {
+    // Soft pink-noise background — wind through leaves
+    const bgBuffer = this.createNoiseBuffer('pink');
+    const bgSource = this.ctx!.createBufferSource();
+    bgSource.buffer = bgBuffer;
+    bgSource.loop = true;
+    const bgGain = this.ctx!.createGain();
+    bgGain.gain.value = 0.055;
+    bgSource.connect(bgGain);
+    bgGain.connect(this.gainNode!);
+    bgSource.start();
+    this.sourceNode = bgSource;
+
+    this.scheduleBirdChirps();
+  }
+
+  private scheduleBirdChirps(): void {
+    if (!this.ctx || !this.gainNode) return;
+    this.createBirdChirp();
+    const interval = 450 + Math.random() * 2800; // 0.45–3.25 s between chirps
+    this.chirpTimerId = setTimeout(() => this.scheduleBirdChirps(), interval);
+  }
+
+  private createBirdChirp(): void {
+    if (!this.ctx || !this.gainNode) return;
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+
+    // Five simulated species, each with distinct frequency + rhythm character
+    const species = [
+      // Robin-type: 2–3 melodic notes, 2200–3400 Hz
+      { notes: 2 + Math.floor(Math.random() * 2), base: 2200 + Math.random() * 400, range: 1100, dur: 0.13, gap: 0.06, vol: 0.34 },
+      // Wren-type: rapid trill, 3500–5500 Hz, many short notes
+      { notes: 5 + Math.floor(Math.random() * 5), base: 3500 + Math.random() * 600, range: 1700, dur: 0.048, gap: 0.018, vol: 0.26 },
+      // Warbler-type: ascending phrase, 2800–5000 Hz
+      { notes: 2 + Math.floor(Math.random() * 3), base: 2800 + Math.random() * 500, range: 1900, dur: 0.09, gap: 0.055, vol: 0.30 },
+      // Thrush-type: slower flute-like call, 1700–2600 Hz
+      { notes: 1 + Math.floor(Math.random() * 2), base: 1700 + Math.random() * 400, range: 800, dur: 0.22, gap: 0.10, vol: 0.32 },
+      // Distant high-pitched bird: single faint note, 5500–8000 Hz
+      { notes: 1, base: 5500 + Math.random() * 2200, range: 400, dur: 0.07, gap: 0, vol: 0.13 },
+    ];
+
+    const { notes, base, range, dur, gap, vol } =
+      species[Math.floor(Math.random() * species.length)];
+
+    for (let n = 0; n < notes; n++) {
+      const t0 = now + n * (dur + gap);
+      // Vary each note slightly in pitch for natural feel
+      const freq0 = base + Math.random() * range * 0.25;
+      const freqMid = freq0 + (Math.random() - 0.3) * range;
+      const freq1 = freq0 + (Math.random() - 0.5) * range * 0.5;
+
+      // Fundamental
+      const osc1 = ctx.createOscillator();
+      osc1.type = 'sine';
+      osc1.frequency.setValueAtTime(freq0, t0);
+      osc1.frequency.linearRampToValueAtTime(freqMid, t0 + dur * 0.55);
+      osc1.frequency.linearRampToValueAtTime(freq1, t0 + dur);
+
+      // First harmonic (2× freq) — adds woodsy timbre
+      const osc2 = ctx.createOscillator();
+      osc2.type = 'sine';
+      osc2.frequency.setValueAtTime(freq0 * 2, t0);
+      osc2.frequency.linearRampToValueAtTime(freqMid * 2, t0 + dur * 0.55);
+      osc2.frequency.linearRampToValueAtTime(freq1 * 2, t0 + dur);
+
+      // Gain envelope: fast attack (20 ms), exponential decay
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0, t0);
+      env.gain.linearRampToValueAtTime(vol, t0 + 0.02);
+      env.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+      const harm = ctx.createGain();
+      harm.gain.value = 0.22;
+
+      osc1.connect(env);
+      osc2.connect(harm);
+      harm.connect(env);
+      env.connect(this.gainNode!);
+
+      osc1.start(t0); osc1.stop(t0 + dur + 0.02);
+      osc2.start(t0); osc2.stop(t0 + dur + 0.02);
+    }
+  }
+
   play(type: GeneratorType, volume: number = 0.8): void {
     this.stop();
 
+    this._generatorType = type;
     this.ctx = new AudioContext();
     this.gainNode = this.ctx.createGain();
     this.gainNode.gain.value = volume;
@@ -128,6 +216,9 @@ export class NoiseGenerator {
       case 'binaural':
         this.playBinaural(volume);
         break;
+      case 'birds':
+        this.playBirds();
+        break;
     }
 
     this._isPlaying = true;
@@ -137,6 +228,10 @@ export class NoiseGenerator {
     if (this.ctx && this._isPlaying) {
       this.ctx.suspend();
       this._isPlaying = false;
+      if (this.chirpTimerId !== null) {
+        clearTimeout(this.chirpTimerId);
+        this.chirpTimerId = null;
+      }
     }
   }
 
@@ -144,6 +239,9 @@ export class NoiseGenerator {
     if (this.ctx && !this._isPlaying) {
       this.ctx.resume();
       this._isPlaying = true;
+      if (this._generatorType === 'birds') {
+        this.scheduleBirdChirps();
+      }
     }
   }
 
@@ -154,6 +252,12 @@ export class NoiseGenerator {
   }
 
   stop(): void {
+    if (this.chirpTimerId !== null) {
+      clearTimeout(this.chirpTimerId);
+      this.chirpTimerId = null;
+    }
+    this._generatorType = null;
+
     for (const osc of this.oscillators) {
       try { osc.stop(); } catch {}
       osc.disconnect();

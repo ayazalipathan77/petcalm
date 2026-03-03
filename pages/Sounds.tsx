@@ -1,11 +1,16 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { MOCK_SOUNDS } from '../constants';
-import { Play, Pause, Heart, Lock, Volume1, Sliders, X, Gauge, WifiOff, Timer, Zap, AlertCircle, Loader2, Plus, Crown } from 'lucide-react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
+import { MOCK_SOUNDS, TRIGGER_SOUND_MAP } from '../constants';
+import { Pet } from '../types';
+import { Play, Pause, Heart, Lock, Volume1, Sliders, X, Gauge, Timer, Zap, AlertCircle, Loader2, Plus, Crown } from 'lucide-react';
 import { NoiseGenerator, isGeneratedNoise, getNoiseType } from '../services/audioEngine';
 import { useSetting } from '../services/db';
 import { usePro } from '../context/ProContext';
 
-export const Sounds: React.FC = () => {
+interface SoundsProps {
+  pet?: Pet;
+}
+
+export const Sounds: React.FC<SoundsProps> = ({ pet }) => {
   const { isPro, openPaywall } = usePro();
   const [activeSoundId, setActiveSoundId] = useState<string | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -225,9 +230,82 @@ export const Sounds: React.FC = () => {
     ? MOCK_SOUNDS.filter(s => favorites.includes(s.id))
     : MOCK_SOUNDS.filter(s => s.category === category);
 
+  // Recommended sounds based on pet's anxiety triggers
+  const recommendedSounds = useMemo(() => {
+    if (!pet?.triggers?.length) return [];
+    const freq: Record<string, number> = {};
+    pet.triggers.forEach(trigger => {
+      (TRIGGER_SOUND_MAP[trigger] || []).forEach((id, i) => {
+        freq[id] = (freq[id] || 0) + (3 - i); // weight by position: first=3, second=2, third=1
+      });
+    });
+    return Object.entries(freq)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([id]) => MOCK_SOUNDS.find(s => s.id === id))
+      .filter(Boolean) as typeof MOCK_SOUNDS;
+  }, [pet?.triggers]);
+
+  // Returns which of the pet's triggers recommend a given sound
+  const triggerLabels = (soundId: string) =>
+    (pet?.triggers || []).filter(t => TRIGGER_SOUND_MAP[t]?.includes(soundId));
+
   return (
     <div className="pb-24 pt-6 px-6 relative min-h-full">
-      <h1 className="text-2xl font-bold text-neutral-text mb-6">Calming Sounds</h1>
+      <h1 className="text-2xl font-bold text-neutral-text mb-4">Calming Sounds</h1>
+
+      {/* Recommended sounds based on pet's triggers */}
+      {recommendedSounds.length > 0 && category === 'All' && (
+        <div className="mb-5">
+          <div className="flex items-baseline gap-2 mb-2">
+            <span className="text-sm font-bold text-neutral-text">For {pet?.name}'s anxiety</span>
+            <span className="text-[11px] text-neutral-subtext">
+              {pet?.triggers?.slice(0, 2).join(' · ')}
+              {pet?.triggers && pet.triggers.length > 2 ? ` +${pet.triggers.length - 2}` : ''}
+            </span>
+          </div>
+          <div className="flex gap-2.5 overflow-x-auto pb-1 hide-scrollbar">
+            {recommendedSounds.map(sound => {
+              const isLocked = sound.isPremium && !isPro;
+              const isPrimary = activeSoundId === sound.id;
+              const labels = triggerLabels(sound.id);
+              return (
+                <div
+                  key={sound.id}
+                  onClick={() => handlePlay(sound.id)}
+                  className={`flex-shrink-0 w-[104px] h-[88px] rounded-xl overflow-hidden relative cursor-pointer shadow-sm hover:shadow-md transition-all ${isLocked ? 'opacity-80' : ''}`}
+                >
+                  <div className={`absolute inset-0 ${sound.color} opacity-60`} />
+                  {isLocked && (
+                    <div className="absolute inset-0 bg-black/20 flex items-center justify-center z-10">
+                      <Crown size={14} className="text-amber-400" />
+                    </div>
+                  )}
+                  <div className="relative z-5 p-2 flex flex-col justify-between h-full">
+                    <div className="flex items-start justify-between gap-1">
+                      <span className="text-[10px] font-bold text-neutral-text leading-tight line-clamp-2 flex-1">{sound.title}</span>
+                      {!isLocked && (
+                        <div className={`w-6 h-6 flex-shrink-0 rounded-full bg-white flex items-center justify-center shadow transition-transform ${isPrimary && isPlaying ? 'scale-110' : ''}`}>
+                          {isPrimary && isPlaying
+                            ? <Pause size={10} className="text-secondary" fill="currentColor" />
+                            : <Play size={10} className="text-secondary ml-0.5" fill="currentColor" />}
+                        </div>
+                      )}
+                    </div>
+                    {labels.length > 0 && (
+                      <div className="bg-white/50 rounded-md px-1.5 py-0.5">
+                        <p className="text-[9px] text-neutral-subtext font-medium truncate">
+                          {labels[0]}{labels.length > 1 ? ` +${labels.length - 1}` : ''}
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {/* Error Toast */}
       {audioError && (
@@ -317,7 +395,7 @@ export const Sounds: React.FC = () => {
                         </p>
                       )}
                       {/* Mix button — only visible when a primary sound is active and this isn't it */}
-                      {!isLocked && activeSoundId && !isPrimary ? (
+                      {!isLocked && activeSoundId && !isPrimary && (
                         <button
                           onClick={(e) => handleToggleMix(sound.id, e)}
                           className={`flex gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full font-medium transition-colors ${
@@ -327,11 +405,7 @@ export const Sounds: React.FC = () => {
                           {isMixed ? <X size={10} className="mt-0.5" /> : <Plus size={10} className="mt-0.5" />}
                           {isMixed ? 'Mixed' : 'Mix'}
                         </button>
-                      ) : !isLocked ? (
-                        <div className="flex gap-1 text-[10px] text-neutral-500 bg-white/50 px-1.5 py-0.5 rounded-full">
-                            <WifiOff size={10} className="mt-0.5" /> Offline
-                        </div>
-                      ) : null}
+                      )}
                   </div>
                 </div>
               </div>

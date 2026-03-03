@@ -48,7 +48,7 @@ const sections: Section[] = [
     id: 'contact',
     title: 'Contact Us',
     content:
-      'If you have questions about this Privacy Policy, please contact us at: privacy@petcalm.app\n\nLast updated: February 2026',
+      'If you have questions about this Privacy Policy, please contact us at: ayazpathan77@gmail.com\n\nLast updated: February 2026',
   },
 ];
 

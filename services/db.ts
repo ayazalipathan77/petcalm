@@ -157,12 +157,25 @@ export function usePets() {
   }, [load]);
 
   const deleteAllData = useCallback(async () => {
+    // Clear all IndexedDB tables
     await db.pets.clear();
     await db.incidents.clear();
     await db.moodLogs.clear();
     await db.scheduleItems.clear();
     await db.reminders.clear();
     await db.settings.clear();
+    // Clear all localStorage keys used by PetCalm
+    [
+      '_petcalm_migrated_to_idb',
+      'petcalm_dev_pro',
+      'pet_profile',
+      'behavior_incidents',
+      'mood_logs',
+      'daily_schedule',
+      'reminders',
+      'training_progress',
+      'sound_favorites',
+    ].forEach(k => localStorage.removeItem(k));
     setPets([]);
     setActivePetId(null);
   }, []);

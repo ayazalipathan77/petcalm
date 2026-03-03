@@ -1,4 +1,4 @@
-export type ViewState = 'ONBOARDING' | 'HOME' | 'SOUNDS' | 'TRAINING' | 'LOG' | 'GUIDE' | 'PROFILE' | 'PRIVACY';
+export type ViewState = 'ONBOARDING' | 'HOME' | 'SOUNDS' | 'TRAINING' | 'LOG' | 'GUIDE' | 'PROFILE' | 'PRIVACY' | 'TERMS';
 
 export interface Pet {
   id: string;

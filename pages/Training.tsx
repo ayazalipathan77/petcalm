@@ -36,12 +36,17 @@ const formatTime = (secs: number) => {
   return `${m}:${s}`;
 };
 
+const CATEGORIES = ['All', 'Noise', 'Separation', 'Social', 'Travel', 'Cooperative Care'] as const;
+
 export const Training: React.FC = () => {
   const { isPro, openPaywall } = usePro();
   const [selectedProgram, setSelectedProgram] = useState<TrainingProgram | null>(null);
   const { value: savedProgress, save: saveProgress, loaded } = useSetting<Record<string, number>>('training_progress', {});
 
   const [localPrograms, setLocalPrograms] = useState<TrainingProgram[]>(MOCK_PROGRAMS);
+
+  // Category filter for list view
+  const [activeFilter, setActiveFilter] = useState<string>('All');
 
   // Session timer (for minute-based steps)
   const [timerSeconds, setTimerSeconds] = useState<number | null>(null);
@@ -321,15 +326,43 @@ export const Training: React.FC = () => {
   }
 
   // LIST VIEW
+  const filteredPrograms = activeFilter === 'All'
+    ? localPrograms
+    : localPrograms.filter(p => p.category === activeFilter);
+
   return (
     <div className="pb-24 pt-6 px-6">
-      <div className="mb-8">
+      <div className="mb-5">
         <h1 className="text-2xl font-bold text-neutral-text mb-2">Training Programs</h1>
         <p className="text-neutral-subtext text-sm">Scientifically backed DSCC protocols.</p>
       </div>
 
+      {/* Category filter chips */}
+      <div className="flex gap-2 overflow-x-auto pb-3 mb-5 hide-scrollbar -mx-6 px-6">
+        {CATEGORIES.map(cat => (
+          <button
+            key={cat}
+            onClick={() => setActiveFilter(cat)}
+            className={`flex-shrink-0 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all ${
+              activeFilter === cat
+                ? 'bg-primary text-white border-primary shadow-sm'
+                : 'bg-white text-neutral-subtext border-neutral-200 hover:border-primary/40'
+            }`}
+          >
+            {cat}
+          </button>
+        ))}
+      </div>
+
+      {filteredPrograms.length === 0 && (
+        <div className="text-center py-10 text-neutral-subtext text-sm">
+          No programs in this category yet.
+        </div>
+      )}
+
       <div className="space-y-4">
-        {localPrograms.map((program, index) => {
+        {filteredPrograms.map((program) => {
+           const index = localPrograms.indexOf(program);
            const isProLocked = !isPro && index >= FREE_PROGRAM_LIMIT;
            const isStarted = program.completedStepIndex > 0;
            const progress = (program.completedStepIndex / program.steps.length) * 100;

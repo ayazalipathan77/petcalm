@@ -1,4 +1,4 @@
-import { Sound, TrainingProgram, Incident } from './types';
+import { Sound, TrainingProgram } from './types';
 import { Sparkles, CloudRain, Home, Car, Music, Cloud, Leaf } from 'lucide-react';
 
 export const TRIGGERS = [
@@ -15,6 +15,25 @@ export const TRIGGERS = [
   'Confinement/Crate',
   'Grooming/Handling'
 ];
+
+// Sound IDs recommended per trigger (ordered by effectiveness)
+// IDs: '1'=Gentle Rain, '3'=Brown Noise, '4'=Forest Birds, '5'=Deep Sleep,
+//      '7'=Ocean Waves, '8'=Creek Water, '9'=White Noise, '10'=Pink Noise,
+//      '11'=Heartbeat, '12'=Slow Piano, '13'=Purring 25Hz, '14'=Binaural Theta
+export const TRIGGER_SOUND_MAP: Record<string, string[]> = {
+  'Fireworks':          ['3', '9', '7'],   // Brown Noise masks sharp bangs; White Noise; Ocean Waves
+  'Thunderstorms':      ['3', '8', '10'],  // Brown Noise; Creek Water; Pink Noise
+  'Separation':         ['11', '12', '3'], // Heartbeat; Slow Piano; Brown Noise
+  'Strangers':          ['4', '12', '1'],  // Forest Birds; Slow Piano; Gentle Rain
+  'Car Rides':          ['9', '3', '10'],  // White Noise; Brown Noise; Pink Noise
+  'Vet Visits':         ['11', '12', '1'], // Heartbeat; Slow Piano; Gentle Rain
+  'Loud Noises':        ['3', '9', '10'],  // Brown Noise; White Noise; Pink Noise
+  'Other Construction': ['3', '9', '7'],   // Brown Noise; White Noise; Ocean Waves
+  'Resource Guarding':  ['12', '4', '1'],  // Slow Piano; Forest Birds; Gentle Rain
+  'Multi-Pet Conflict': ['12', '1', '4'],  // Slow Piano; Gentle Rain; Forest Birds
+  'Confinement/Crate':  ['11', '3', '1'],  // Heartbeat; Brown Noise; Gentle Rain
+  'Grooming/Handling':  ['12', '13', '1'], // Slow Piano; Purring Frequency; Gentle Rain
+};
 
 export const MOCK_SOUNDS: Sound[] = [
   // --- Nature (self-hosted MP3s) ---
@@ -394,10 +413,4 @@ export const COMMUNITY_TIPS: string[] = [
   '"Feliway diffuser + classical music playlist = our anxious Siamese went from hiding all day to joining us on the couch." — Siamese owner',
   '"Our vet prescribed gabapentin for vet visits. The test dose at home first was essential — it made him sleepy but calm." — Senior dog owner',
   '"TTouch ear slides before nail trims — my cat used to fight and now she just sits there. Took 3 weeks of practice." — Persian cat owner',
-];
-
-export const MOCK_INCIDENTS: Incident[] = [
-  { id: 'i1', date: new Date(Date.now() - 86400000 * 2).toISOString(), trigger: 'Loud Noises', severity: 4, notes: 'Garbage truck startled him.' },
-  { id: 'i2', date: new Date(Date.now() - 86400000 * 5).toISOString(), trigger: 'Separation', severity: 2, notes: 'Whined for 5 mins then settled.' },
-  { id: 'i3', date: new Date(Date.now() - 86400000 * 10).toISOString(), trigger: 'Fireworks', severity: 5, notes: 'Panic attack during celebration.' },
 ];

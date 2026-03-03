@@ -2,11 +2,24 @@ import { GoogleGenAI } from "@google/genai";
 import { Incident, MoodLog } from "../types";
 
 // When GEMINI_PROXY_URL is set, requests go through the Cloudflare Worker proxy
-// (API key stays server-side). Otherwise falls back to direct API access.
+// (API key stays server-side). Otherwise falls back to direct API access (dev only).
 const proxyUrl = process.env.GEMINI_PROXY_URL || '';
 const apiKey = process.env.API_KEY || '';
 
-const ai = !proxyUrl && apiKey ? new GoogleGenAI({ apiKey }) : null;
+// Guard: refuse to embed the API key in a production build.
+// In production, GEMINI_PROXY_URL must be set or AI features will show a
+// user-friendly error instead of silently leaking credentials.
+const isProduction = import.meta.env.PROD;
+if (isProduction && !proxyUrl && apiKey) {
+  console.error(
+    '[PetCalm] SECURITY: GEMINI_API_KEY is set without GEMINI_PROXY_URL in a ' +
+    'production build. The key would be exposed in the JS bundle. ' +
+    'Set GEMINI_PROXY_URL to your Cloudflare Worker URL and remove GEMINI_API_KEY ' +
+    'from the production environment.'
+  );
+}
+
+const ai = !proxyUrl && apiKey && !isProduction ? new GoogleGenAI({ apiKey }) : null;
 
 const MODEL = 'gemini-2.0-flash';
 

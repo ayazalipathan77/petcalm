@@ -127,6 +127,12 @@ export const PanicMode: React.FC<PanicModeProps> = ({ onExit, petName }) => {
     const isBreathing478 = technique === 'breathing-478';
     const label = isBreathing478 ? '4-7-8 Breathing' : '4-4-4 Breathing';
     const subtitle = isBreathing478 ? 'Deep vagal tone activation' : 'Box breathing';
+    // Animation duration matches the actual stage duration so the circle fully
+    // expands/contracts before the stage ends (e.g. 7 s hold for 4-7-8).
+    const breathTechnique = technique as 'breathing-444' | 'breathing-478';
+    const stageDuration =
+      (timings[breathTechnique]?.[stage] ?? 4) * 1000;
+    const transitionStyle = { transitionDuration: `${stageDuration}ms` };
 
     return (
       <div className="flex flex-col items-center text-center">
@@ -134,13 +140,19 @@ export const PanicMode: React.FC<PanicModeProps> = ({ onExit, petName }) => {
         <p className="text-white/70 text-sm mb-6">{label} — {subtitle}</p>
 
         <div className="relative flex items-center justify-center mb-12">
-          <div className={`absolute rounded-full border-4 border-white/30 transition-all duration-[4000ms] ease-in-out ${
-            stage === 'inhale' ? 'w-64 h-64 opacity-100' : stage === 'exhale' ? 'w-32 h-32 opacity-50' : 'w-64 h-64 opacity-100'
-          }`}></div>
+          <div
+            className={`absolute rounded-full border-4 border-white/30 transition-all ease-in-out ${
+              stage === 'inhale' ? 'w-64 h-64 opacity-100' : stage === 'exhale' ? 'w-32 h-32 opacity-50' : 'w-64 h-64 opacity-100'
+            }`}
+            style={transitionStyle}
+          />
 
-          <div className={`w-32 h-32 bg-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.4)] transition-all duration-[4000ms] ease-in-out text-rose-500 font-bold text-4xl ${
-            stage === 'inhale' ? 'scale-150' : stage === 'exhale' ? 'scale-100' : 'scale-150'
-          }`}>
+          <div
+            className={`w-32 h-32 bg-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.4)] transition-all ease-in-out text-rose-500 font-bold text-4xl ${
+              stage === 'inhale' ? 'scale-150' : stage === 'exhale' ? 'scale-100' : 'scale-150'
+            }`}
+            style={transitionStyle}
+          >
             {counter}
           </div>
         </div>

@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run build)",
+      "Bash(npx vite build)",
+      "Bash(npm install --legacy-peer-deps)",
+      "Bash(./node_modules/.bin/vite build)",
+      "Bash(./node_modules/.bin/cap sync android)",
+      "Bash(JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" ANDROID_HOME=\"/c/Users/hp/AppData/Local/Android/Sdk\" cd e:/ayaz/Projects/petcalm/android)",
+      "Bash(JAVA_HOME=\"/c/Program Files/Android/Android Studio/jbr\" ANDROID_HOME=\"/c/Users/hp/AppData/Local/Android/Sdk\" ./gradlew assembleDebug)"
+    ]
+  }
+}

@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { Incident } from '../types';
 import { TRIGGERS } from '../constants';
 import { Button } from '../components/ui/Button';
-import { getBehaviorAnalysis } from '../services/geminiService';
-import { Plus, BrainCircuit, Trash2, Pencil, FileDown, Crown, Lock, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Pencil, FileDown, Crown, Lock, Loader2 } from 'lucide-react';
 import { BottomSheet } from '../components/BottomSheet';
 import { BarChart, Bar, XAxis, Tooltip, ResponsiveContainer, Cell } from 'recharts';
 import { useIncidents } from '../services/db';
@@ -34,8 +33,7 @@ export const BehaviorLog: React.FC<BehaviorLogProps> = ({ petName, petId }) => {
       });
   const [showAddModal, setShowAddModal] = useState(false);
   const [editingIncident, setEditingIncident] = useState<Incident | null>(null);
-  const [aiAnalysis, setAiAnalysis] = useState<string | null>(null);
-  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
 
   // New Incident Form State
   const [newSeverity, setNewSeverity] = useState<1|2|3|4|5>(3);
@@ -48,7 +46,7 @@ export const BehaviorLog: React.FC<BehaviorLogProps> = ({ petName, petId }) => {
       setEditingIncident(null);
     } else {
       addIncident({
-        id: Math.random().toString(),
+        id: Math.random().toString(36).substring(2, 11),
         date: new Date().toISOString(),
         trigger: newTrigger,
         severity: newSeverity,
@@ -77,7 +75,12 @@ export const BehaviorLog: React.FC<BehaviorLogProps> = ({ petName, petId }) => {
   };
 
   const handleDelete = (id: string) => {
-    deleteIncident(id);
+    if (deleteConfirmId === id) {
+      deleteIncident(id);
+      setDeleteConfirmId(null);
+    } else {
+      setDeleteConfirmId(id);
+    }
   };
 
   const [isExporting, setIsExporting] = useState(false);
@@ -174,13 +177,6 @@ export const BehaviorLog: React.FC<BehaviorLogProps> = ({ petName, petId }) => {
     }
   };
 
-  const handleAiAnalysis = async () => {
-    setIsAnalyzing(true);
-    const result = await getBehaviorAnalysis(incidents, petName);
-    setAiAnalysis(result);
-    setIsAnalyzing(false);
-  };
-
   // Prepare chart data (always show all for chart, only filter list)
   const data = visibleIncidents.slice(0, 7).reverse().map(i => ({
     name: new Date(i.date).toLocaleDateString('en-US', { weekday: 'short' }),
@@ -226,18 +222,6 @@ export const BehaviorLog: React.FC<BehaviorLogProps> = ({ petName, petId }) => {
 
       {/* Action Buttons */}
       <div className="flex gap-3 mb-6">
-        {!aiAnalysis && (
-          <Button
-            variant="accent"
-            fullWidth
-            onClick={handleAiAnalysis}
-            isLoading={isAnalyzing}
-            className="flex items-center justify-center gap-2"
-          >
-            <BrainCircuit size={18} />
-            AI Analysis
-          </Button>
-        )}
         <Button
           variant="ghost"
           fullWidth
@@ -253,18 +237,6 @@ export const BehaviorLog: React.FC<BehaviorLogProps> = ({ petName, petId }) => {
           }
         </Button>
       </div>
-
-      {/* AI Result Card */}
-      {aiAnalysis && (
-        <div className="bg-gradient-to-br from-accent-light/20 to-white p-5 rounded-2xl border border-accent/30 mb-6 animate-fade-in">
-          <div className="flex items-center gap-2 mb-2 text-accent-dark font-bold">
-            <BrainCircuit size={18} />
-            <h3>AI Insights</h3>
-          </div>
-          <p className="text-sm text-neutral-text leading-relaxed whitespace-pre-line">{aiAnalysis}</p>
-          <button onClick={() => setAiAnalysis(null)} className="text-xs text-neutral-400 mt-2 underline">Close</button>
-        </div>
-      )}
 
       {/* List */}
       <h3 className="text-xs font-bold text-neutral-subtext uppercase tracking-wider mb-3">Recent Incidents</h3>
@@ -297,9 +269,26 @@ export const BehaviorLog: React.FC<BehaviorLogProps> = ({ petName, petId }) => {
                <button onClick={() => handleEdit(incident)} className="p-1.5 text-neutral-400 hover:text-primary transition-colors rounded-lg hover:bg-primary/10">
                  <Pencil size={14} />
                </button>
-               <button onClick={() => handleDelete(incident.id)} className="p-1.5 text-neutral-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50">
-                 <Trash2 size={14} />
-               </button>
+               {deleteConfirmId === incident.id ? (
+                 <div className="flex flex-col gap-1">
+                   <button
+                     onClick={() => handleDelete(incident.id)}
+                     className="p-1 text-[9px] font-bold text-white bg-red-500 rounded-lg leading-tight"
+                   >
+                     Yes
+                   </button>
+                   <button
+                     onClick={() => setDeleteConfirmId(null)}
+                     className="p-1 text-[9px] font-bold text-neutral-500 bg-neutral-100 rounded-lg leading-tight"
+                   >
+                     No
+                   </button>
+                 </div>
+               ) : (
+                 <button onClick={() => handleDelete(incident.id)} className="p-1.5 text-neutral-400 hover:text-red-500 transition-colors rounded-lg hover:bg-red-50">
+                   <Trash2 size={14} />
+                 </button>
+               )}
              </div>
           </div>
         ))}

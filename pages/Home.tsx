@@ -1,14 +1,13 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ScheduleItem } from '../types';
 import { Pet, ViewState } from '../types';
-import { Bell, Music, Play, Calendar, Plus, X, BookOpen, Footprints, Stethoscope, UtensilsCrossed, BrainCircuit, Sparkles, Crown } from 'lucide-react';
+import { Bell, Music, Play, Calendar, Plus, X, BookOpen, Footprints, Stethoscope, UtensilsCrossed, Sparkles, Crown } from 'lucide-react';
 import { BottomSheet } from '../components/BottomSheet';
 import { Button } from '../components/ui/Button';
 import { PetSwitcher } from '../components/PetSwitcher';
 import { DAILY_TIPS, MOCK_PROGRAMS, BREED_TIPS, COMMUNITY_TIPS } from '../constants';
-import { useMoodLogs, useSchedule, useReminders, useSetting, useIncidents } from '../services/db';
+import { useMoodLogs, useSchedule, useReminders, useSetting } from '../services/db';
 import { requestNotificationPermission, scheduleReminder, cancelReminder } from '../services/notifications';
-import { getWeeklyReport } from '../services/geminiService';
 import { usePro } from '../context/ProContext';
 
 interface HomeProps {
@@ -30,10 +29,6 @@ export const Home: React.FC<HomeProps> = ({ pet, pets, activePetId, onSwitchPet,
   const { items: schedule, addItem: addScheduleItem, removeItem: removeScheduleItem } = useSchedule(activePetId);
   const { reminders, saveReminder, deleteReminder, toggleReminder } = useReminders(activePetId);
   const { value: trainingProgress } = useSetting<Record<string, number>>('training_progress', {});
-  const { incidents } = useIncidents(activePetId);
-  const { value: cachedWeeklyReport, save: saveWeeklyReport } = useSetting<string>('weekly_report_' + (activePetId ?? 'default'), '');
-  const [weeklyReport, setWeeklyReport] = useState<string | null>(null);
-  const [isLoadingReport, setIsLoadingReport] = useState(false);
 
   const todayLog = moodLogs.find(l => l.date === today);
   const [mood, setMood] = useState<number | null>(null);
@@ -74,7 +69,7 @@ export const Home: React.FC<HomeProps> = ({ pet, pets, activePetId, onSwitchPet,
   const handleAddScheduleItem = () => {
     if (!newLabel.trim()) return;
     const item: ScheduleItem = {
-      id: Math.random().toString(),
+      id: Math.random().toString(36).substring(2, 11),
       time: newTime,
       label: newLabel,
       icon: newIcon,
@@ -116,7 +111,7 @@ export const Home: React.FC<HomeProps> = ({ pet, pets, activePetId, onSwitchPet,
   const addReminder = () => {
     if (!reminderTitle.trim()) return;
     const newReminder = {
-      id: Math.random().toString(),
+      id: Math.random().toString(36).substring(2, 11),
       title: reminderTitle,
       time: reminderTime,
       days: reminderDays,
@@ -129,19 +124,6 @@ export const Home: React.FC<HomeProps> = ({ pet, pets, activePetId, onSwitchPet,
     setReminderTitle('');
     setReminderTime('09:00');
     setReminderDays(['Mon', 'Wed', 'Fri']);
-  };
-
-  // Weekly report: auto-load cached, allow manual refresh
-  useEffect(() => {
-    if (cachedWeeklyReport) setWeeklyReport(cachedWeeklyReport);
-  }, [cachedWeeklyReport]);
-
-  const handleWeeklyReport = async () => {
-    setIsLoadingReport(true);
-    const result = await getWeeklyReport(moodLogs, incidents, pet.name);
-    setWeeklyReport(result);
-    saveWeeklyReport(result);
-    setIsLoadingReport(false);
   };
 
   // Breed-specific tip — pick one deterministically based on date
@@ -383,40 +365,6 @@ export const Home: React.FC<HomeProps> = ({ pet, pets, activePetId, onSwitchPet,
             </div>
           </BottomSheet>
         </section>
-
-        {/* Weekly AI Report */}
-        {moodLogs.length >= 3 && (
-          <section>
-            {weeklyReport ? (
-              <div className="bg-gradient-to-br from-secondary/10 to-white p-5 rounded-2xl border border-secondary/20 animate-fade-in">
-                <div className="flex items-center justify-between mb-2">
-                  <div className="flex items-center gap-2 text-secondary-dark font-bold text-sm">
-                    <BrainCircuit size={16} />
-                    Weekly Wellness Report
-                  </div>
-                  <button
-                    onClick={() => { setWeeklyReport(null); saveWeeklyReport(''); }}
-                    className="text-xs text-neutral-400 underline"
-                  >
-                    Refresh
-                  </button>
-                </div>
-                <p className="text-sm text-neutral-text leading-relaxed whitespace-pre-line">{weeklyReport}</p>
-              </div>
-            ) : (
-              <Button
-                variant="ghost"
-                fullWidth
-                onClick={isPro ? handleWeeklyReport : openPaywall}
-                isLoading={isLoadingReport}
-                className="flex items-center justify-center gap-2 border border-secondary/30 text-secondary-dark"
-              >
-                {isPro ? <BrainCircuit size={16} /> : <Crown size={16} className="text-amber-500" />}
-                {isPro ? 'Generate Weekly Report' : 'Weekly Report (Pro)'}
-              </Button>
-            )}
-          </section>
-        )}
 
         {/* Tip of the Day */}
         <section className="bg-accent/10 p-5 rounded-2xl border-l-4 border-accent relative overflow-hidden">

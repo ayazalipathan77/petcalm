@@ -1,10 +1,11 @@
 import React, { useState, useRef } from 'react';
 import { Pet, ViewState } from '../types';
 import { Button } from '../components/ui/Button';
-import { Camera, Save, Check, Trash2, Shield, BookOpen, Crown, Star, Moon, Sun } from 'lucide-react';
+import { Camera, Save, Check, Trash2, Shield, BookOpen, Crown, Star, Moon, Sun, FileText, Info, RotateCcw, Loader2, MessageCircle } from 'lucide-react';
 import { TRIGGERS } from '../constants';
 import { usePro } from '../context/ProContext';
 import { useDarkMode } from '../hooks/useDarkMode';
+import { restorePurchases } from '../services/purchases';
 
 interface ProfileProps {
   pet: Pet;
@@ -18,7 +19,7 @@ const AVATARS = [
 ];
 
 export const Profile: React.FC<ProfileProps> = ({ pet, onUpdatePet, onResetPet, onNavigate }) => {
-  const { isPro, openPaywall } = usePro();
+  const { isPro, openPaywall, refreshPro } = usePro();
   const { isDark, toggle: toggleDark } = useDarkMode();
   const [showResetConfirm, setShowResetConfirm] = useState(false);
   const [name, setName] = useState(pet.name);
@@ -27,7 +28,22 @@ export const Profile: React.FC<ProfileProps> = ({ pet, onUpdatePet, onResetPet, 
   const [photoUrl, setPhotoUrl] = useState(pet.photoUrl || '');
   const [triggers, setTriggers] = useState<string[]>(pet.triggers || []);
   const [showSaved, setShowSaved] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+  const [restoreMsg, setRestoreMsg] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleRestore = async () => {
+    setRestoring(true);
+    setRestoreMsg('');
+    const isPro = await restorePurchases();
+    if (isPro) {
+      await refreshPro();
+      setRestoreMsg('Pro access restored!');
+    } else {
+      setRestoreMsg('No active subscription found for this account.');
+    }
+    setRestoring(false);
+  };
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -214,6 +230,21 @@ export const Profile: React.FC<ProfileProps> = ({ pet, onUpdatePet, onResetPet, 
                   <Crown size={16} /> Upgrade to Pro
                 </Button>
                 <p className="text-center text-[10px] text-neutral-400 mt-2">7-day free trial · $34.99/yr or $4.99/mo</p>
+                <div className="mt-3 pt-3 border-t border-neutral-200 text-center">
+                  <button
+                    onClick={handleRestore}
+                    disabled={restoring}
+                    className="flex items-center gap-1.5 text-xs text-neutral-400 hover:text-neutral-600 transition-colors mx-auto"
+                  >
+                    {restoring ? <Loader2 size={12} className="animate-spin" /> : <RotateCcw size={12} />}
+                    {restoring ? 'Checking…' : 'Restore Purchases'}
+                  </button>
+                  {restoreMsg && (
+                    <p className={`text-xs mt-1.5 font-medium ${restoreMsg.startsWith('Pro') ? 'text-green-600' : 'text-red-500'}`}>
+                      {restoreMsg}
+                    </p>
+                  )}
+                </div>
               </div>
             )}
           </section>
@@ -250,17 +281,62 @@ export const Profile: React.FC<ProfileProps> = ({ pet, onUpdatePet, onResetPet, 
             >
               <Shield size={16} /> Privacy Policy
             </button>
+            <button
+              onClick={() => onNavigate('TERMS')}
+              className="flex items-center gap-2 text-sm text-neutral-subtext hover:text-primary transition-colors"
+            >
+              <FileText size={16} /> Terms of Service
+            </button>
+            <a
+              href={`mailto:ayazpathan77@gmail.com?subject=PetCalm%20Feedback%20(v${__APP_VERSION__})&body=Hi%20PetCalm%20team%2C%0A%0A`}
+              className="flex items-center gap-2 text-sm text-neutral-subtext hover:text-primary transition-colors"
+            >
+              <MessageCircle size={16} /> Send Feedback / Report a Bug
+            </a>
           </section>
 
-          {/* Reset / Start Over */}
+          {/* About / Version */}
+          <section className="pt-4 border-t border-neutral-200">
+            <h2 className="text-xs font-bold text-neutral-subtext uppercase tracking-wider mb-3">About</h2>
+            <div className="flex items-center justify-between bg-neutral-50 rounded-xl px-4 py-3 border border-neutral-200 mb-3">
+              <div className="flex items-center gap-2 text-sm text-neutral-subtext">
+                <Info size={16} className="text-primary" />
+                <span>PetCalm</span>
+              </div>
+              <span className="text-xs text-neutral-400 font-mono">v{__APP_VERSION__}</span>
+            </div>
+            {/* What's New */}
+            <div className="bg-white rounded-xl border border-neutral-200 p-3 mb-2">
+              <p className="text-xs font-bold text-neutral-text mb-2">What's New in this version</p>
+              <ul className="space-y-1">
+                {[
+                  'Multi-pet support with quick switcher',
+                  'AI weekly wellness reports (Pro)',
+                  'PDF vet report export (Pro)',
+                  'Local notification reminders',
+                  'Terms of Service + GDPR data deletion',
+                ].map((item, i) => (
+                  <li key={i} className="flex items-start gap-2 text-xs text-neutral-subtext">
+                    <span className="text-primary mt-0.5">•</span>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </section>
+
+          {/* Delete All Data (GDPR) / Reset */}
           <section className="pt-4 border-t border-neutral-200">
             {!showResetConfirm ? (
               <button onClick={() => setShowResetConfirm(true)} className="flex items-center gap-2 text-sm text-red-500 hover:text-red-600 transition-colors">
-                <Trash2 size={16} /> Reset Pet & Start Over
+                <Trash2 size={16} /> Delete All My Data
               </button>
             ) : (
               <div className="bg-red-50 p-4 rounded-xl border border-red-200">
-                <p className="text-sm text-red-700 font-medium mb-3">This will delete all data including logs, training progress, moods, schedule, and reminders. This cannot be undone.</p>
+                <p className="text-sm text-red-700 font-semibold mb-1">Delete all your data?</p>
+                <p className="text-xs text-red-600 mb-3">
+                  This permanently removes all pet profiles, behavior logs, mood history, training progress, schedule items, reminders, and AI-generated reports from this device. This action cannot be undone.
+                </p>
                 <div className="flex gap-3">
                   <Button variant="ghost" fullWidth onClick={() => setShowResetConfirm(false)}>Cancel</Button>
                   <button onClick={onResetPet} className="flex-1 py-2 bg-red-500 text-white rounded-xl font-medium text-sm hover:bg-red-600 transition-colors">Delete Everything</button>

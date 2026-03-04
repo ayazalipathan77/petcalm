@@ -1,17 +1,18 @@
 import React from 'react';
 import { Pet } from '../types';
-import { PlusCircle, ChevronRight } from 'lucide-react';
+import { PlusCircle, ChevronRight, Crown } from 'lucide-react';
 
 interface PetSwitcherProps {
   pets: Pet[];
   activePetId: string | null;
   onSwitch: (id: string) => void;
   onAdd?: () => void;
+  isPro?: boolean;
 }
 
 const isImage = (url?: string) => url && (url.startsWith('http') || url.startsWith('data:'));
 
-export const PetSwitcher: React.FC<PetSwitcherProps> = ({ pets, activePetId, onSwitch, onAdd }) => {
+export const PetSwitcher: React.FC<PetSwitcherProps> = ({ pets, activePetId, onSwitch, onAdd, isPro = true }) => {
   // Single pet — nothing to switch, don't render
   if (pets.length <= 1 && !onAdd) return null;
 
@@ -54,10 +55,11 @@ export const PetSwitcher: React.FC<PetSwitcherProps> = ({ pets, activePetId, onS
             <button
               onClick={onAdd}
               aria-label="Add another pet"
-              title="Add another pet"
-              className="w-5 h-5 rounded-full flex items-center justify-center text-neutral-400 hover:text-primary transition-colors"
+              title={isPro ? 'Add another pet' : 'Pro: Add another pet'}
+              className="w-5 h-5 rounded-full flex items-center justify-center text-neutral-400 hover:text-primary transition-colors relative"
             >
               <PlusCircle size={14} />
+              {!isPro && <Crown size={7} className="absolute -top-0.5 -right-0.5 text-amber-500" />}
             </button>
           )}
         </>
@@ -70,7 +72,8 @@ export const PetSwitcher: React.FC<PetSwitcherProps> = ({ pets, activePetId, onS
           >
             <PlusCircle size={12} />
             <span>Add pet</span>
-            <ChevronRight size={10} />
+            {!isPro && <Crown size={10} className="text-amber-500" />}
+            {isPro && <ChevronRight size={10} />}
           </button>
         )
       )}

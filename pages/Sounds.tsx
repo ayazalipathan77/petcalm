@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { MOCK_SOUNDS, TRIGGER_SOUND_MAP } from '../constants';
 import { Pet } from '../types';
-import { Play, Pause, Heart, Lock, Volume1, Sliders, X, Gauge, Timer, AlertCircle, Loader2, Plus, Crown } from 'lucide-react';
+import { Play, Pause, Heart, Volume1, Sliders, X, Gauge, Timer, AlertCircle, Loader2, Plus, Crown } from 'lucide-react';
 import { NoiseGenerator, isGeneratedNoise, getNoiseType } from '../services/audioEngine';
 import { useSetting } from '../services/db';
 import { usePro } from '../context/ProContext';
@@ -449,62 +449,57 @@ export const Sounds: React.FC<SoundsProps> = ({ pet }) => {
           return (
             <div key={sound.id} className={`group relative aspect-square rounded-2xl overflow-hidden cursor-pointer shadow-sm hover:shadow-md transition-all ${isLocked ? 'opacity-80' : ''}`} onClick={() => handlePlay(sound.id)}>
               <div className={`absolute inset-0 ${sound.color} opacity-50 group-hover:opacity-60 transition-opacity`}></div>
-              {/* Sound identity icon */}
-              <div className="absolute inset-0 flex items-center justify-center opacity-[0.18] text-neutral-700">
+              {/* Sound identity icon — upper portion, no overlap with play btn */}
+              <div className="absolute inset-x-0 top-0 bottom-10 flex items-center justify-center opacity-[0.22] text-neutral-700">
                 <div className="w-16 h-16">{SOUND_ICONS[sound.id]}</div>
               </div>
 
-              {/* Pro lock overlay */}
+              {/* Pro lock badge */}
               {isLocked && (
-                <div className="absolute inset-0 bg-black/20 flex flex-col items-center justify-center gap-1 z-10">
-                  <div className="w-10 h-10 rounded-full bg-white/90 flex items-center justify-center shadow-md">
-                    <Crown size={18} className="text-amber-500" />
-                  </div>
-                  <span className="text-[9px] font-bold text-white bg-amber-500/90 px-2 py-0.5 rounded-full uppercase tracking-wide">Pro</span>
+                <div className="absolute top-2.5 left-2.5 z-10 flex items-center gap-0.5 bg-amber-500 px-1.5 py-0.5 rounded-full shadow-sm">
+                  <Crown size={9} className="text-white" />
+                  <span className="text-[9px] font-bold text-white uppercase tracking-wide">Pro</span>
                 </div>
               )}
 
-              <div className="absolute inset-0 p-4 flex flex-col justify-between z-5">
-                <div className="flex justify-between items-start">
-                   {isLocked
-                     ? <Lock size={14} className="text-white/70" />
-                     : <div />
-                   }
-                   <button onClick={(e) => { e.stopPropagation(); if (!isLocked) toggleFavorite(sound.id, e); }} className="ml-auto">
-                     <Heart size={16} className={!isLocked && favorites.includes(sound.id) ? 'text-rose-500 fill-rose-500' : 'text-white/60'} />
-                   </button>
+              <div className="absolute inset-0 p-3 flex flex-col justify-between z-[5]">
+                {/* Top row: heart */}
+                <div className="flex justify-end">
+                  <button onClick={(e) => { e.stopPropagation(); if (!isLocked) toggleFavorite(sound.id, e); }}>
+                    <Heart size={15} className={!isLocked && favorites.includes(sound.id) ? 'text-rose-500 fill-rose-500' : 'text-white/60'} />
+                  </button>
                 </div>
 
-                {!isLocked && (
-                  <div className="flex items-center justify-center">
-                     <div className={`w-12 h-12 rounded-full bg-white flex items-center justify-center shadow-lg transition-transform ${isPrimary && isPlaying ? 'scale-110' : 'scale-100'}`}>
-                        {isPrimary && isBuffering ? (
-                           <Loader2 size={20} className="text-secondary animate-spin" />
-                        ) : isPrimary && isPlaying ? (
-                           <Pause size={20} className="text-secondary" fill="currentColor" />
-                        ) : (
-                           <Play size={20} className="text-secondary ml-1" fill="currentColor" />
-                        )}
-                     </div>
+                {/* Bottom row: title + play button side by side */}
+                <div className="flex items-end justify-between gap-1">
+                  <div className="flex-1 min-w-0">
+                    <h3 className="text-xs font-bold text-neutral-text leading-tight mb-0.5 line-clamp-2">{sound.title}</h3>
+                    {/* Mix button */}
+                    {!isLocked && activeSoundId && !isPrimary && (
+                      <button
+                        onClick={(e) => handleToggleMix(sound.id, e)}
+                        className={`flex gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full font-medium transition-colors ${
+                          isMixed ? 'bg-primary text-white' : 'bg-white/50 text-neutral-500 hover:bg-primary/20'
+                        }`}
+                      >
+                        {isMixed ? <X size={10} className="mt-0.5" /> : <Plus size={10} className="mt-0.5" />}
+                        {isMixed ? 'Mixed' : 'Mix'}
+                      </button>
+                    )}
                   </div>
-                )}
 
-                <div>
-                  <h3 className="text-sm font-bold text-neutral-text leading-tight mb-0.5">{sound.title}</h3>
-                  <div className="flex justify-end items-center">
-                      {/* Mix button — only visible when a primary sound is active and this isn't it */}
-                      {!isLocked && activeSoundId && !isPrimary && (
-                        <button
-                          onClick={(e) => handleToggleMix(sound.id, e)}
-                          className={`flex gap-0.5 text-[10px] px-1.5 py-0.5 rounded-full font-medium transition-colors ${
-                            isMixed ? 'bg-primary text-white' : 'bg-white/50 text-neutral-500 hover:bg-primary/20'
-                          }`}
-                        >
-                          {isMixed ? <X size={10} className="mt-0.5" /> : <Plus size={10} className="mt-0.5" />}
-                          {isMixed ? 'Mixed' : 'Mix'}
-                        </button>
+                  {/* Play button — bottom-right, no overlap */}
+                  {!isLocked && (
+                    <div className={`w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-lg flex-shrink-0 transition-transform ${isPrimary && isPlaying ? 'scale-110' : 'scale-100'}`}>
+                      {isPrimary && isBuffering ? (
+                        <Loader2 size={16} className="text-secondary animate-spin" />
+                      ) : isPrimary && isPlaying ? (
+                        <Pause size={16} className="text-secondary" fill="currentColor" />
+                      ) : (
+                        <Play size={16} className="text-secondary ml-0.5" fill="currentColor" />
                       )}
-                  </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

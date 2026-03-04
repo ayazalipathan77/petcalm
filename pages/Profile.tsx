@@ -92,7 +92,7 @@ export const Profile: React.FC<ProfileProps> = ({ pet, onUpdatePet, onResetPet, 
   const isImage = (url: string) => url.startsWith('data:') || url.startsWith('http');
 
   return (
-    <div className="pb-24 pt-6 px-6 h-full flex flex-col">
+    <div className="pt-6 px-6 h-full flex flex-col">
       <h1 className="text-2xl font-bold text-neutral-text mb-6">Pet Profile</h1>
 
       <div className="flex-1 overflow-y-auto hide-scrollbar -mx-6 px-6 pb-6">
@@ -347,7 +347,7 @@ export const Profile: React.FC<ProfileProps> = ({ pet, onUpdatePet, onResetPet, 
         </div>
       </div>
 
-      <div className="pt-4 border-t border-neutral-100">
+      <div className="pt-4 pb-5 border-t border-neutral-100">
          <Button onClick={handleSave} fullWidth className="gap-2" disabled={showSaved}>
             {showSaved ? (
                 <>Saved Successfully!</>

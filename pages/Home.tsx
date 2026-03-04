@@ -1,7 +1,8 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ScheduleItem } from '../types';
 import { Pet, ViewState } from '../types';
-import { Bell, Music, Play, Calendar, Plus, X, BookOpen, Footprints, Stethoscope, UtensilsCrossed, Sparkles, Crown } from 'lucide-react';
+import { Bell, Music, Play, Calendar, Plus, X, BookOpen, Footprints, Stethoscope, UtensilsCrossed, Sparkles, Crown, ChevronRight } from 'lucide-react';
+import { DogBanner, CatBanner } from '../components/illustrations/PetIllustrations';
 import { BottomSheet } from '../components/BottomSheet';
 import { Button } from '../components/ui/Button';
 import { PetSwitcher } from '../components/PetSwitcher';
@@ -154,7 +155,7 @@ export const Home: React.FC<HomeProps> = ({ pet, pets, activePetId, onSwitchPet,
           <div>
             <h1 className="text-lg font-bold text-neutral-text leading-tight">{pet.name}</h1>
             <p className="text-xs text-neutral-subtext">{new Date().getHours() < 12 ? 'Good Morning!' : new Date().getHours() < 17 ? 'Good Afternoon!' : 'Good Evening!'}</p>
-            <PetSwitcher pets={pets} activePetId={activePetId} onSwitch={onSwitchPet} onAdd={onAddPet} />
+            <PetSwitcher pets={pets} activePetId={activePetId} onSwitch={onSwitchPet} onAdd={isPro ? onAddPet : openPaywall} isPro={isPro} />
           </div>
         </div>
         <button onClick={() => setShowReminders(true)} className="relative p-2 text-neutral-subtext hover:text-primary transition-colors">
@@ -216,6 +217,42 @@ export const Home: React.FC<HomeProps> = ({ pet, pets, activePetId, onSwitchPet,
       </BottomSheet>
 
       <div className="p-6 space-y-6">
+
+        {/* ── Hero Banner ── */}
+        <section
+          className="relative rounded-3xl overflow-hidden shadow-md"
+          style={{ background: 'linear-gradient(135deg, #4A7860 0%, #5B8A72 45%, #7BA3A8 100%)' }}
+        >
+          {/* Text layer */}
+          <div className="relative z-10 p-5 pr-0">
+            <p className="text-white/70 text-xs font-semibold uppercase tracking-widest mb-1">
+              {new Date().getHours() < 12 ? 'Good Morning' : new Date().getHours() < 17 ? 'Good Afternoon' : 'Good Evening'}
+            </p>
+            <h2 className="text-white text-2xl font-bold leading-tight mb-1">
+              Let's keep<br /><span className="text-white/90">{pet.name}</span> calm
+            </h2>
+            <p className="text-white/65 text-xs mb-4 max-w-[140px] leading-relaxed">
+              {pet.triggers?.length
+                ? `${pet.triggers.length} trigger${pet.triggers.length > 1 ? 's' : ''} tracked · personalised plan ready`
+                : 'Personalised calm sessions ready for today'}
+            </p>
+            <button
+              onClick={() => onNavigate('SOUNDS')}
+              className="flex items-center gap-1.5 bg-white/20 hover:bg-white/30 active:scale-95 text-white text-xs font-bold px-4 py-2 rounded-full border border-white/25 transition-all"
+            >
+              Play Sounds <ChevronRight size={14} />
+            </button>
+          </div>
+          {/* Illustration */}
+          <div className="absolute right-0 bottom-0 w-[180px] pointer-events-none">
+            {pet.type === 'cat'
+              ? <CatBanner className="w-full h-auto opacity-95" />
+              : <DogBanner className="w-full h-auto opacity-95" />
+            }
+          </div>
+          {/* Subtle shine */}
+          <div className="absolute top-0 right-0 w-32 h-32 rounded-full bg-white/8 -mr-12 -mt-12 pointer-events-none" />
+        </section>
 
         {/* Daily Status */}
         <section className="bg-gradient-to-br from-primary-light/20 to-white p-5 rounded-2xl border border-primary/10 shadow-sm">

@@ -1,0 +1,46 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6FA888"/>
+      <stop offset="100%" stop-color="#3D5F4D"/>
+    </linearGradient>
+    <linearGradient id="paw" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F2F9F5"/>
+    </linearGradient>
+    <filter id="glow">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Background rounded square -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+
+  <!-- Inner subtle highlight -->
+  <rect x="20" y="20" width="472" height="472" rx="96" fill="white" fill-opacity="0.06"/>
+
+  <!-- Glow behind paw -->
+  <ellipse cx="256" cy="296" rx="130" ry="110" fill="white" fill-opacity="0.08" filter="url(#glow)"/>
+
+  <!-- Main central pad -->
+  <ellipse cx="256" cy="328" rx="100" ry="84" fill="url(#paw)" fill-opacity="0.96"/>
+
+  <!-- Toe bean – top left -->
+  <ellipse cx="132" cy="228" rx="50" ry="60" fill="url(#paw)" fill-opacity="0.96" transform="rotate(-22 132 228)"/>
+
+  <!-- Toe bean – center left -->
+  <ellipse cx="203" cy="190" rx="50" ry="60" fill="url(#paw)" fill-opacity="0.96" transform="rotate(-7 203 190)"/>
+
+  <!-- Toe bean – center right -->
+  <ellipse cx="309" cy="190" rx="50" ry="60" fill="url(#paw)" fill-opacity="0.96" transform="rotate(7 309 190)"/>
+
+  <!-- Toe bean – top right -->
+  <ellipse cx="380" cy="228" rx="50" ry="60" fill="url(#paw)" fill-opacity="0.96" transform="rotate(22 380 228)"/>
+
+  <!-- Heart inside main pad -->
+  <path d="M256 318 C256 318 232 304 218 304 C202 304 192 314 192 324 C192 334 202 344 218 352 C232 360 256 374 256 374 C256 374 280 360 294 352 C310 344 320 334 320 324 C320 314 310 304 294 304 C280 304 256 318 256 318 Z" fill="#D4A574" fill-opacity="0.75"/>
+</svg>

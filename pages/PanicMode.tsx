@@ -2,12 +2,14 @@ import React, { useEffect, useRef, useState } from 'react';
 import { X, Volume2, CheckCircle2, Hand } from 'lucide-react';
 import { MOCK_SOUNDS } from '../constants';
 import { isGeneratedNoise } from '../services/audioEngine';
+import { PanicPetSVG } from '../components/illustrations/PetIllustrations';
 
 type Technique = 'breathing-444' | 'breathing-478' | 'checklist' | 'ttouch';
 
 interface PanicModeProps {
   onExit: () => void;
   petName: string;
+  petType?: 'dog' | 'cat';
 }
 
 const TECHNIQUES: { id: Technique; label: string }[] = [
@@ -28,7 +30,7 @@ const CHECKLIST_ITEMS = [
   'Wait for signs of relaxation before moving',
 ];
 
-export const PanicMode: React.FC<PanicModeProps> = ({ onExit, petName }) => {
+export const PanicMode: React.FC<PanicModeProps> = ({ onExit, petName, petType = 'dog' }) => {
   const [technique, setTechnique] = useState<Technique>('breathing-444');
   const [stage, setStage] = useState<'inhale' | 'hold' | 'exhale'>('inhale');
   const [counter, setCounter] = useState(4);
@@ -148,12 +150,13 @@ export const PanicMode: React.FC<PanicModeProps> = ({ onExit, petName }) => {
           />
 
           <div
-            className={`w-32 h-32 bg-white rounded-full flex items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.4)] transition-all ease-in-out text-rose-500 font-bold text-4xl ${
+            className={`w-32 h-32 bg-white rounded-full flex flex-col items-center justify-center shadow-[0_0_50px_rgba(255,255,255,0.4)] transition-all ease-in-out gap-0.5 ${
               stage === 'inhale' ? 'scale-150' : stage === 'exhale' ? 'scale-100' : 'scale-150'
             }`}
             style={transitionStyle}
           >
-            {counter}
+            <PanicPetSVG petType={petType} className="w-14 h-14" />
+            <span className="text-rose-500 font-bold text-xl leading-none">{counter}</span>
           </div>
         </div>
 

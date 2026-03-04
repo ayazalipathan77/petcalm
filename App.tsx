@@ -123,9 +123,9 @@ const App: React.FC = () => {
 
   return (
     <ProProvider>
-      {isPanicMode && <PanicMode onExit={() => setIsPanicMode(false)} petName={activePet?.name || 'Your Pet'} />}
+      {isPanicMode && <PanicMode onExit={() => setIsPanicMode(false)} petName={activePet?.name || 'Your Pet'} petType={activePet?.type || 'dog'} />}
       {showAddPet && (
-        <div className="fixed inset-0 z-50 bg-white">
+        <div className="fixed inset-0 z-[60] bg-white">
           <Onboarding onComplete={handleAddPetComplete} onCancel={() => setShowAddPet(false)} />
         </div>
       )}

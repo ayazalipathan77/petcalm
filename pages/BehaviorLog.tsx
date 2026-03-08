@@ -263,7 +263,7 @@ export const BehaviorLog: React.FC<BehaviorLogProps> = ({ petName, petId }) => {
                  <h4 className="font-bold text-neutral-text">{incident.trigger}</h4>
                  <span className="text-[10px] text-neutral-400">{new Date(incident.date).toLocaleDateString()}</span>
                </div>
-               <p className="text-sm text-neutral-subtext mt-1">{incident.notes}</p>
+               <p className="text-sm text-neutral-subtext mt-1 line-clamp-2">{incident.notes}</p>
              </div>
              <div className="flex flex-col gap-2 flex-shrink-0">
                <button onClick={() => handleEdit(incident)} className="p-1.5 text-neutral-400 hover:text-primary transition-colors rounded-lg hover:bg-primary/10">
@@ -343,8 +343,8 @@ export const BehaviorLog: React.FC<BehaviorLogProps> = ({ petName, petId }) => {
 
           <label className="block text-sm text-neutral-subtext mb-2">Notes</label>
           <textarea
-            className="w-full border border-neutral-200 rounded-xl p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none mb-2 bg-white text-gray-900 resize-none"
-            rows={4}
+            className="w-full border border-neutral-200 rounded-xl p-3 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none mb-2 bg-white text-gray-900 resize-none overflow-y-auto"
+            style={{ height: 96 }}
             value={newNotes}
             onChange={(e) => setNewNotes(e.target.value)}
             placeholder="What happened? (Optional)"

@@ -49,70 +49,142 @@
       }
     </script>
     <style>
-      /* ── Dark Mode Overrides ─────────────────────────────────────────── */
-      html.dark body {
-        background-color: #0f1117 !important;
-        color: #e2e8f0 !important;
+      /* ── CSS Custom Properties ──────────────────────────────────────── */
+      :root {
+        --glass-bg: rgba(255,255,255,0.72);
+        --glass-border: rgba(255,255,255,0.92);
+        --glass-blur: blur(24px);
+        --clay-shadow:
+          inset 0 1px 0 rgba(255,255,255,0.95),
+          inset 0 -1px 0 rgba(0,0,0,0.04),
+          0 20px 60px rgba(0,0,0,0.08),
+          0 4px 16px rgba(0,0,0,0.05);
+        --clay-shadow-sm:
+          inset 0 1px 0 rgba(255,255,255,0.9),
+          0 8px 24px rgba(0,0,0,0.06),
+          0 2px 8px rgba(0,0,0,0.04);
+        --nav-bg: rgba(255,255,255,0.92);
+        --nav-border: rgba(230,235,240,0.80);
       }
-      html.dark .bg-white          { background-color: #1a2030 !important; }
-      html.dark .bg-neutral-bg     { background-color: #0f1117 !important; }
-      html.dark .bg-neutral-surface{ background-color: #1a2030 !important; }
-      html.dark .bg-neutral-50     { background-color: #161b27 !important; }
-      html.dark .bg-neutral-100    { background-color: #1e2535 !important; }
-      html.dark .bg-neutral-200    { background-color: #252d40 !important; }
-      html.dark .text-neutral-text    { color: #e2e8f0 !important; }
-      html.dark .text-neutral-subtext { color: #8899b4 !important; }
-      html.dark .text-gray-900        { color: #e2e8f0 !important; }
-      html.dark .text-neutral-400     { color: #6b7fa3 !important; }
-      html.dark .text-neutral-300     { color: #4a5a7a !important; }
-      html.dark .border-neutral-100   { border-color: #1e2840 !important; }
-      html.dark .border-neutral-200   { border-color: #252d40 !important; }
-      html.dark .border-neutral-50    { border-color: #181f2f !important; }
-      html.dark input, html.dark textarea, html.dark select {
-        background-color: #1e2535 !important;
-        color: #e2e8f0 !important;
-        border-color: #2a3548 !important;
+      html.dark {
+        --glass-bg: rgba(255,255,255,0.055);
+        --glass-border: rgba(255,255,255,0.10);
+        --clay-shadow:
+          inset 0 1px 0 rgba(255,255,255,0.06),
+          inset 0 -1px 0 rgba(0,0,0,0.22),
+          0 20px 60px rgba(0,0,0,0.55),
+          0 4px 16px rgba(0,0,0,0.38);
+        --clay-shadow-sm:
+          inset 0 1px 0 rgba(255,255,255,0.04),
+          0 8px 24px rgba(0,0,0,0.45),
+          0 2px 8px rgba(0,0,0,0.30);
+        --nav-bg: rgba(10,13,26,0.93);
+        --nav-border: rgba(255,255,255,0.07);
       }
-      html.dark input::placeholder, html.dark textarea::placeholder {
-        color: #4a5a7a !important;
-      }
-      html.dark .bg-white\/80         { background-color: rgba(15,17,23,0.85) !important; }
-      html.dark .bg-white\/90         { background-color: rgba(26,32,48,0.90) !important; }
-      html.dark .bg-primary\/5        { background-color: rgba(91,138,114,0.12) !important; }
-      html.dark .bg-primary\/10       { background-color: rgba(91,138,114,0.15) !important; }
-      html.dark .bg-primary\/20       { background-color: rgba(91,138,114,0.20) !important; }
-      html.dark .bg-secondary\/10     { background-color: rgba(123,163,168,0.12) !important; }
-      html.dark .bg-accent-light\/20  { background-color: rgba(212,165,116,0.10) !important; }
-      html.dark .bg-amber-50          { background-color: #1f1a0e !important; }
-      html.dark .bg-red-50            { background-color: #1f0e0e !important; }
-      html.dark ::-webkit-scrollbar-thumb { background: #2a3548; }
-      html.dark .shadow-sm, html.dark .shadow-md, html.dark .shadow-lg {
-        box-shadow: 0 1px 6px rgba(0,0,0,0.5) !important;
-      }
-      /* ──────────────────────────────────────────────────────────────── */
 
-      /* Custom scrollbar for webkit */
-      ::-webkit-scrollbar {
-        width: 6px;
-        height: 6px;
+      /* ── Glassmorphism ──────────────────────────────────────────────── */
+      .glass {
+        background: var(--glass-bg);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--glass-border);
       }
-      ::-webkit-scrollbar-track {
-        background: transparent;
+
+      /* ── Claymorphism ───────────────────────────────────────────────── */
+      .clay    { background: #fff; box-shadow: var(--clay-shadow); }
+      .clay-sm { background: #fff; box-shadow: var(--clay-shadow-sm); }
+      html.dark .clay    { background: #131729 !important; }
+      html.dark .clay-sm { background: #131729 !important; }
+
+      /* ── Glass Nav ──────────────────────────────────────────────────── */
+      .nav-glass {
+        background: var(--nav-bg);
+        backdrop-filter: blur(28px);
+        -webkit-backdrop-filter: blur(28px);
+        border-top: 1px solid var(--nav-border);
       }
-      ::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 3px;
+
+      /* ── Dark Mode Overrides ────────────────────────────────────────── */
+      html.dark body                   { background-color: #0A0D1A !important; color: #e2e8f0 !important; }
+      html.dark .bg-neutral-bg         { background-color: #0A0D1A !important; }
+      html.dark .bg-white              { background-color: #131729 !important; }
+      html.dark .bg-neutral-surface    { background-color: #131729 !important; }
+      html.dark .bg-neutral-50         { background-color: #0D1020 !important; }
+      html.dark .bg-neutral-100        { background-color: #161B2C !important; }
+      html.dark .bg-neutral-200        { background-color: #1C2235 !important; }
+      html.dark .text-neutral-text     { color: #E8EDF4 !important; }
+      html.dark .text-neutral-subtext  { color: #7A8AAA !important; }
+      html.dark .text-gray-900         { color: #E8EDF4 !important; }
+      html.dark .text-neutral-400      { color: #5A6A8A !important; }
+      html.dark .text-neutral-300      { color: #404F70 !important; }
+      html.dark .text-neutral-500      { color: #6B7FA3 !important; }
+      html.dark .text-neutral-600      { color: #8899B4 !important; }
+      html.dark .border-neutral-100    { border-color: #1C2438 !important; }
+      html.dark .border-neutral-200    { border-color: #232B42 !important; }
+      html.dark .border-neutral-50     { border-color: #171D2E !important; }
+      html.dark input, html.dark textarea, html.dark select {
+        background-color: #1A2038 !important;
+        color: #E8EDF4 !important;
+        border-color: #2A3550 !important;
       }
-      ::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+      html.dark input::placeholder, html.dark textarea::placeholder { color: #404F70 !important; }
+      html.dark .bg-white\/80          { background-color: rgba(10,13,26,0.88) !important; }
+      html.dark .bg-white\/90          { background-color: rgba(19,23,41,0.92) !important; }
+      html.dark .bg-primary\/5         { background-color: rgba(91,138,114,0.10) !important; }
+      html.dark .bg-primary\/10        { background-color: rgba(91,138,114,0.14) !important; }
+      html.dark .bg-primary\/20        { background-color: rgba(91,138,114,0.18) !important; }
+      html.dark .bg-secondary\/10      { background-color: rgba(123,163,168,0.10) !important; }
+      html.dark .bg-accent\/10         { background-color: rgba(212,165,116,0.10) !important; }
+      html.dark .bg-orange-100         { background-color: rgba(255,160,60,0.12) !important; }
+      html.dark .bg-blue-100           { background-color: rgba(96,165,250,0.12) !important; }
+      html.dark .bg-green-100          { background-color: rgba(74,222,128,0.12) !important; }
+      html.dark .bg-rose-100           { background-color: rgba(251,113,133,0.12) !important; }
+      html.dark .bg-amber-100          { background-color: rgba(251,191,36,0.12) !important; }
+      html.dark .bg-amber-50           { background-color: #1A160A !important; }
+      html.dark .bg-red-50             { background-color: #1A0A0A !important; }
+      html.dark ::-webkit-scrollbar-thumb { background: #1E2840; }
+      html.dark .shadow-sm, html.dark .shadow-md, html.dark .shadow-lg {
+        box-shadow: 0 2px 10px rgba(0,0,0,0.55) !important;
       }
-      .hide-scrollbar::-webkit-scrollbar {
-        display: none;
+
+      /* ── SOS Pulse Rings ────────────────────────────────────────────── */
+      @keyframes sos-ring {
+        0%   { transform: scale(1); opacity: 0.65; }
+        100% { transform: scale(1.9); opacity: 0; }
       }
-      .hide-scrollbar {
-        -ms-overflow-style: none;
-        scrollbar-width: none;
+      .sos-ring-1 { animation: sos-ring 1.9s ease-out infinite; }
+      .sos-ring-2 { animation: sos-ring 1.9s ease-out 0.65s infinite; }
+
+      /* ── Float Animation ────────────────────────────────────────────── */
+      @keyframes float-gentle {
+        0%, 100% { transform: translateY(0); }
+        50%       { transform: translateY(-10px); }
       }
+      .float-anim      { animation: float-gentle 4s ease-in-out infinite; }
+      .float-anim-slow { animation: float-gentle 6s ease-in-out infinite; }
+
+      /* ── Waveform bars ──────────────────────────────────────────────── */
+      @keyframes wave-bar {
+        0%, 100% { transform: scaleY(0.25); }
+        50%       { transform: scaleY(1); }
+      }
+      .wave-bar { animation: wave-bar 0.9s ease-in-out infinite; transform-origin: bottom; }
+
+      /* ── Gradient text ──────────────────────────────────────────────── */
+      .gradient-text {
+        background: linear-gradient(135deg, #5B8A72, #7BA3A8);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* ── Scrollbar ──────────────────────────────────────────────────── */
+      ::-webkit-scrollbar { width: 4px; height: 4px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+      ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+      .hide-scrollbar::-webkit-scrollbar { display: none; }
+      .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     </style>
   <script type="importmap">
 {

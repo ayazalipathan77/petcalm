@@ -123,7 +123,7 @@ const App: React.FC = () => {
 
   return (
     <ProProvider>
-      {isPanicMode && <PanicMode onExit={() => setIsPanicMode(false)} petName={activePet?.name || 'Your Pet'} petType={activePet?.type || 'dog'} />}
+      {isPanicMode && <PanicMode onExit={() => setIsPanicMode(false)} petName={activePet?.name || 'Your Pet'} petType={activePet?.type || 'dog'} petPhotoUrl={activePet?.photoUrl} />}
       {showAddPet && (
         <div className="fixed inset-0 z-[60] bg-white">
           <Onboarding onComplete={handleAddPetComplete} onCancel={() => setShowAddPet(false)} />
